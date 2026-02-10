@@ -1,0 +1,22 @@
+{
+  "version": "0.1.0",
+  "major": 0,
+  "minor": 1,
+  "patch": 0,
+  "prerelease": null,
+  "build": null,
+  "released": "2026-02-10",
+  "channel": "dev",
+  "project": "Versioning-SubAgent",
+  "description": "Semantic versioning and changelog management system",
+  "repository": "nirav2000/Versioning-SubAgent",
+  "history": [
+    {
+      "version": "0.1.0",
+      "date": "2026-02-10",
+      "type": "minor",
+      "title": "Initial Setup",
+      "summary": "Foundational release establishing versioning infrastructure, changelog format, and automation tooling."
+    }
+  ]
+}
