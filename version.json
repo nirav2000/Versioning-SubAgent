@@ -1,7 +1,7 @@
 {
-  "version": "0.1.0",
+  "version": "0.2.0",
   "major": 0,
-  "minor": 1,
+  "minor": 2,
   "patch": 0,
   "prerelease": null,
   "build": null,
@@ -17,6 +17,13 @@
       "type": "minor",
       "title": "Initial Setup",
       "summary": "Foundational release establishing versioning infrastructure, changelog format, and automation tooling."
+    },
+    {
+      "version": "0.2.0",
+      "date": "2026-02-10",
+      "type": "minor",
+      "title": "Tooling & Automation",
+      "summary": "Added version validation, changelog generation, and enhanced version bump automation."
     }
   ]
 }

@@ -7,6 +7,54 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## 🚀 Version 0.2.0 - Tooling & Automation
+
+**Release Date:** 2026-02-10
+**Type:** 🚀 Feature Release
+
+### 📝 Summary
+
+This release significantly expands the versioning toolkit with new automation scripts and
+improved reliability. The focus is on making version management more robust and less error-prone
+by adding validation, changelog generation, and smarter version bumping.
+
+Where v0.1.0 laid the foundation, v0.2.0 makes the system practical for real-world use with
+tools that catch inconsistencies early and reduce manual work.
+
+### ✨ Features
+
+- 🔍 **Version Validation Script** — New `scripts/validate-version.sh` checks consistency across `VERSION`, `version.json`, and `CHANGELOG.md` with optional `--strict` mode for deep metadata verification
+- 📝 **Changelog Generator** — New `scripts/generate-changelog-entry.sh` analyzes git commits using conventional commit prefixes and auto-generates structured changelog templates
+- 🧠 **Smart History Tracking** — `bump-version.sh` now automatically appends history entries to `version.json` when bumping, with support for `--title` and `--summary` flags
+- 🔧 **Safer JSON Updates** — Replaced fragile `sed`-based version.json updates with targeted Python-based JSON manipulation that preserves history entries
+
+### 🐛 Bug Fixes
+
+- 🛡️ **History Preservation** — Fixed version.json updates overwriting version strings inside history entries due to broad sed pattern matching
+
+### 🎯 User Benefits
+
+- **Catch Errors Early** — Run `validate-version.sh --strict` before releases to ensure all version files are consistent
+- **Faster Releases** — Auto-generate changelog templates from commits instead of writing them from scratch
+- **Reliable Automation** — Python-based JSON manipulation ensures version.json is always structurally valid
+- **Richer History** — Every version bump now automatically records its context in the version history
+
+### 🔧 Technical Details
+
+- Validation script uses `python3` for JSON parsing and cross-file consistency checks
+- Changelog generator categorizes commits into: features, fixes, docs, refactoring, tests, chores, performance, and other
+- Bump script now accepts `--title` and `--summary` arguments for customized history entries
+- All scripts follow `set -euo pipefail` for fail-fast behavior
+
+### 🔮 Future Plans
+
+- Pre-commit hook integration to auto-validate versions before committing
+- Git tag creation integrated into the bump workflow
+- Interactive mode for changelog entry customization
+- Support for pre-release version suffixes (e.g., `1.0.0-beta.1`)
+
+---
+
 ## 🎉 Version 0.1.0 - Initial Setup
 
 **Release Date:** 2026-02-10

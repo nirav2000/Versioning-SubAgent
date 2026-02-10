@@ -10,6 +10,7 @@
 #   ./scripts/bump-version.sh minor          # 0.1.0 -> 0.2.0
 #   ./scripts/bump-version.sh major          # 0.1.0 -> 1.0.0
 #   ./scripts/bump-version.sh minor --dry-run  # Preview without writing
+#   ./scripts/bump-version.sh minor --title "New Features" --summary "Added new tooling"
 
 set -euo pipefail
 
@@ -47,10 +48,30 @@ fi
 
 BUMP_TYPE="$1"
 DRY_RUN=false
+BUMP_TITLE=""
+BUMP_SUMMARY=""
 
-if [[ "${2:-}" == "--dry-run" ]]; then
-    DRY_RUN=true
-fi
+shift
+while [[ $# -gt 0 ]]; do
+    case "$1" in
+        --dry-run)
+            DRY_RUN=true
+            shift
+            ;;
+        --title)
+            BUMP_TITLE="$2"
+            shift 2
+            ;;
+        --summary)
+            BUMP_SUMMARY="$2"
+            shift 2
+            ;;
+        *)
+            echo -e "${RED}Unknown option: $1${NC}"
+            usage
+            ;;
+    esac
+done
 
 if [[ "$BUMP_TYPE" != "major" && "$BUMP_TYPE" != "minor" && "$BUMP_TYPE" != "patch" ]]; then
     echo -e "${RED}Error: Invalid bump type '$BUMP_TYPE'. Must be major, minor, or patch.${NC}"
@@ -114,21 +135,50 @@ fi
 echo "$NEW_VERSION" > "$VERSION_FILE"
 echo -e "${GREEN}✓${NC} Updated VERSION file"
 
-# Update version.json
+# Update version.json using python3 for safe, targeted JSON manipulation
 if [[ -f "$VERSION_JSON" ]]; then
-    # Use a temporary file for safe in-place editing
-    TMP_FILE=$(mktemp)
+    TITLE="${BUMP_TITLE:-}"
+    if [[ -z "$TITLE" ]]; then
+        case "$BUMP_TYPE" in
+            major) TITLE="Major Release" ;;
+            minor) TITLE="Feature Release" ;;
+            patch) TITLE="Patch Release" ;;
+        esac
+    fi
 
-    # Update version fields in version.json
-    sed -e "s/\"version\": \"$CURRENT_VERSION\"/\"version\": \"$NEW_VERSION\"/" \
-        -e "s/\"major\": $MAJOR/\"major\": $NEW_MAJOR/" \
-        -e "s/\"minor\": $MINOR/\"minor\": $NEW_MINOR/" \
-        -e "s/\"patch\": $PATCH/\"patch\": $NEW_PATCH/" \
-        -e "s/\"released\": \"[0-9-]*\"/\"released\": \"$TODAY\"/" \
-        "$VERSION_JSON" > "$TMP_FILE"
+    SUMMARY="${BUMP_SUMMARY:-Version $NEW_VERSION released on $TODAY.}"
 
-    mv "$TMP_FILE" "$VERSION_JSON"
-    echo -e "${GREEN}✓${NC} Updated version.json"
+    python3 -c "
+import json, sys
+with open('$VERSION_JSON', 'r') as f:
+    data = json.load(f)
+
+# Update top-level version fields only (not history entries)
+data['version'] = '$NEW_VERSION'
+data['major'] = $NEW_MAJOR
+data['minor'] = $NEW_MINOR
+data['patch'] = $NEW_PATCH
+data['released'] = '$TODAY'
+
+# Append history entry
+data['history'].append({
+    'version': '$NEW_VERSION',
+    'date': '$TODAY',
+    'type': '$BUMP_TYPE',
+    'title': '$TITLE',
+    'summary': '$SUMMARY'
+})
+
+with open('$VERSION_JSON', 'w') as f:
+    json.dump(data, f, indent=2)
+    f.write('\n')
+" 2>/dev/null
+
+    if [[ $? -eq 0 ]]; then
+        echo -e "${GREEN}✓${NC} Updated version.json (version, metadata, and history)"
+    else
+        echo -e "${YELLOW}⚠${NC} Could not update version.json (python3 required)"
+    fi
 fi
 
 echo ""
@@ -136,6 +186,8 @@ echo -e "${GREEN}Version bumped to $NEW_VERSION successfully!${NC}"
 echo ""
 echo "Next steps:"
 echo "  1. Update CHANGELOG.md with details for version $NEW_VERSION"
-echo "  2. Commit: git commit -am \"release: v$NEW_VERSION\""
-echo "  3. Tag:    git tag v$NEW_VERSION"
-echo "  4. Push:   git push origin main --tags"
+echo "     Tip: Run ./scripts/generate-changelog-entry.sh to auto-generate a template"
+echo "  2. Run ./scripts/validate-version.sh --strict to verify consistency"
+echo "  3. Commit: git commit -am \"release: v$NEW_VERSION\""
+echo "  4. Tag:    git tag v$NEW_VERSION"
+echo "  5. Push:   git push origin main --tags"
